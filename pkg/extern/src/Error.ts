@@ -99,6 +99,49 @@ export namespace ExternError {
   }
 
   /**
+   * The error thrown by `initialize()` when an option has a value it does not
+   * accept. Only reachable without type checking, since the types already name
+   * every accepted value. A misspelled value is refused rather than treated as
+   * unset, so a typo cannot silently pick a different behavior.
+   */
+  export class InvalidConfigError extends ExternError {
+    constructor(
+      /**
+       * The option.
+       */
+      public readonly option: string,
+      /**
+       * The value it was given.
+       */
+      public readonly value: unknown,
+      /**
+       * The values the option accepts.
+       */
+      public readonly accepted: ReadonlyArray<string>,
+    ) {
+      super();
+      this.name = "@ghostry/extern:InvalidConfigError";
+      this.message =
+        `initialize() does not accept ${show(value)} for "${option}". Pass `
+        + `${accepted.map((each) => JSON.stringify(each)).join(" or ")}, or `
+        + `leave it unset.`;
+    }
+  }
+
+  /**
+   * A value as a message can show it. Strings are quoted, and objects and
+   * functions are named by kind, since `String` would print `[object Object]`
+   * or a function's source.
+   */
+  function show(value: unknown): string {
+    if (typeof value === "string") return JSON.stringify(value);
+    if (typeof value === "function") return "a function";
+    if (Array.isArray(value)) return "an array";
+    if (typeof value === "object" && value !== null) return "an object";
+    return String(value);
+  }
+
+  /**
    * The error thrown when a mock is defined with the same schema and
    * disambiguation as a previously defined mock.
    */
@@ -199,9 +242,10 @@ export namespace ExternError {
    *
    * Carries every failure rather than the first: cleanups settle
    * innermost-first and one throwing does not stop its siblings, so reporting
-   * only one would hide the rest. A named error rather than an `AggregateError`
-   * because this library targets ES2019, and because a structured `errors` list
-   * matches how every other error here carries its detail.
+   * only one would hide the rest. A named error rather than an
+   * `AggregateError`, because every error this library throws is an
+   * {@link ExternError}, and a structured `errors` list matches how every other
+   * error here carries its detail.
    *
    * Thrown only when the testing block itself passed. When the block failed,
    * its own error is the one worth reading, so this is logged instead and the

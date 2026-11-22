@@ -1,7 +1,7 @@
-import { expect, test } from "./index.ts";
+import { attest, expect, test } from "./index.ts";
 import * as S from "sury";
 import * as Exports from "../src/index.ts";
-import { ExternError } from "../src/index.ts";
+import { ExternError, initialize } from "../src/index.ts";
 
 /**
  * Every error's `name` is `"@ghostry/extern:<class>"`, so it identifies the
@@ -17,6 +17,10 @@ const errors: ReadonlyArray<readonly [string, ExternError]> = [
     new ExternError.IllegalConcurrencyTestingError(),
   ],
   ["AsyncScopeUnavailableError", new ExternError.AsyncScopeUnavailableError()],
+  [
+    "InvalidConfigError",
+    new ExternError.InvalidConfigError("scope", "asnyc", ["async", "sync"]),
+  ],
   ["DuplicateMockError", new ExternError.DuplicateMockError()],
   ["NotMockedError", new ExternError.NotMockedError()],
   ["MockingUnavailableError", new ExternError.MockingUnavailableError()],
@@ -52,6 +56,46 @@ test("every subclass in the namespace is covered", () => {
     Object.keys(ExternError).sort(),
   );
 });
+
+/**
+ * The types reject a misspelled `scope`, so only a caller without type checking
+ * reaches this.
+ */
+test("an unknown scope throws InvalidConfigError naming it", () => {
+  const error = attest.throws(ExternError.InvalidConfigError, () =>
+    // @ts-expect-error `scope` accepts "async" or "sync"; the runtime check is under test
+    initialize({ scope: "asnyc" }),
+  );
+
+  expect(error.option).toBe("scope");
+  expect(error.value).toBe("asnyc");
+  expect(error.message).toBe(
+    'initialize() does not accept "asnyc" for "scope". Pass "async" or '
+      + '"sync", or leave it unset.',
+  );
+});
+
+/**
+ * `String` would print an object as `[object Object]` and a function as its
+ * source, and `JSON.stringify` throws on a bigint.
+ */
+const shown: ReadonlyArray<readonly [unknown, string]> = [
+  [{}, "an object"],
+  [[], "an array"],
+  [() => "async", "a function"],
+  [null, "null"],
+  [5n, "5"],
+];
+
+test.each(shown)(
+  "an unknown value %p is shown as %s",
+  ({ row: [value, text] }) => {
+    const error = new ExternError.InvalidConfigError("scope", value, ["async"]);
+    expect(error.message).toContain(
+      `initialize() does not accept ${text} for "scope".`,
+    );
+  },
+);
 
 test("no error class is exported outside the namespace", () => {
   const exported = Object.keys(Exports);

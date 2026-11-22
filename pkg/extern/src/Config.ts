@@ -77,8 +77,9 @@ const $scope = (configuration: Configuration): Scope => {
     case undefined:
       return resolvedScope();
     default:
-      throw new Error(
-        `Invalid configuration option for scope: ${configuration.scope}`,
-      );
+      throw new ExternError.InvalidConfigError("scope", configuration.scope, [
+        "async",
+        "sync",
+      ]);
   }
 };
