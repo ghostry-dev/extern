@@ -36,13 +36,6 @@
 export { integration } from "./Harnessing/Core.ts";
 
 /**
- * Thrown when `context.extern.mock` is reached from a suite hook, which runs
- * outside any testing block. Also exported from `.`, where every other error
- * class lives.
- */
-export { MockingUnavailableError } from "./Error.ts";
-
-/**
  * `Integration` is the `{ name, provides, frame }` shape `integration(extern)`
  * returns — `provides` is a `Provides<$Context, $Established>`, one `Provider`
  * per context key, each handed what the frame's wrapper established;

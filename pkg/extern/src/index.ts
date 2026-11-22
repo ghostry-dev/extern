@@ -31,23 +31,7 @@ export type { Mocker } from "./Mocking.ts";
 
 export { T } from "./T.ts";
 
-export {
-  AmbiguousIdentityError,
-  AsyncScopeUnavailableError,
-  CleanupFailedError,
-  DuplicateMockError,
-  ExtensionFrameResultError,
-  ExtensionFrameSessionError,
-  ExtensionFrameYieldError,
-  ExtensionUnavailableError,
-  ExternError,
-  IllegalConcurrencyTestingError,
-  InvalidDataTypeError,
-  InvalidSchemaError,
-  MockingUnavailableError,
-  NotMockedError,
-  UnusedMocksError,
-} from "./Error.ts";
+export { ExternError } from "./Error.ts";
 
 /**
  * Initialization of the library provides this interface.

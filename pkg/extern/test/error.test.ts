@@ -53,11 +53,10 @@ test("every subclass in the namespace is covered", () => {
   );
 });
 
-test("each top-level export is the namespace's class itself", () => {
-  const flat = Exports as unknown as Record<string, unknown>;
-  const namespace = ExternError as unknown as Record<string, unknown>;
+test("no error class is exported outside the namespace", () => {
+  const exported = Object.keys(Exports);
 
   for (const name of Object.keys(ExternError)) {
-    expect(flat[name]).toBe(namespace[name]);
+    expect(exported).not.toContain(name);
   }
 });
