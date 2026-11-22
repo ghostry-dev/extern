@@ -21,7 +21,7 @@ function walk(dir: string, extension: string): string[] {
 function externalImports(source: string): string[] {
   /**
    * `\s+`, not `\s*`: ESM `from` specifiers always have whitespace before the
-   * quote (`from "async_hooks"`).
+   * quote (`from "node:async_hooks"`).
    */
   return [...source.matchAll(/\bfrom\s+"([^"]+)"/g)]
     .map((match) => match[1]!)
@@ -37,13 +37,11 @@ function externalImports(source: string): string[] {
  * graph would break that silently: the failure is a module-load error in
  * someone else's browser bundle, which no test here would otherwise catch.
  *
- * Asserted against built output rather than source because that is what ships,
- * and because rslib rewrites the specifier on the way out — `node:async_hooks`
- * is emitted as a bare `async_hooks`, which Node and Bun both resolve to the
- * builtin. Deno accepts the bare specifier inside an npm package, so a Deno
- * consumer of the npm package reads this file through the `node` condition. A
- * JSR consumer never does: `jsr.json`'s import map resolves `#scope` to source
- * when the package is published.
+ * Asserted against built output rather than source because that is what ships.
+ * The specifier keeps its `node:` prefix there, which Node, Bun, and Deno all
+ * resolve to the builtin, so a Deno consumer of the npm package reads this file
+ * through the `node` condition. A JSR consumer never does: `jsr.json`'s import
+ * map resolves `#scope` to source when the package is published.
  */
 it("only the async carrier imports anything the host has to provide", () => {
   const offenders = walk(DIST, ".js")
@@ -57,7 +55,7 @@ it("only the async carrier imports anything the host has to provide", () => {
     .filter(([, imports]) => imports.length > 0);
 
   expect(Object.fromEntries(offenders)).toEqual({
-    "Scope/Async.js": ["async_hooks"],
+    "Scope/Async.js": ["node:async_hooks"],
   });
 });
 
