@@ -84,7 +84,7 @@ const shown: ReadonlyArray<readonly [unknown, string]> = [
   [[], "an array"],
   [() => "async", "a function"],
   [null, "null"],
-  [5n, "5"],
+  [5n, "5n"],
 ];
 
 test.each(shown)(

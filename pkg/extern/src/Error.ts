@@ -129,12 +129,14 @@ export namespace ExternError {
   }
 
   /**
-   * A value as a message can show it. Strings are quoted, and objects and
-   * functions are named by kind, since `String` would print `[object Object]`
-   * or a function's source.
+   * A value as a message can show it. Strings are quoted, objects and functions
+   * are named by kind, since `String` would print `[object Object]` or a
+   * function's source, and a bigint keeps its `n`, so it is not mistaken for
+   * the number it spells.
    */
   function show(value: unknown): string {
     if (typeof value === "string") return JSON.stringify(value);
+    if (typeof value === "bigint") return `${value}n`;
     if (typeof value === "function") return "a function";
     if (Array.isArray(value)) return "an array";
     if (typeof value === "object" && value !== null) return "an object";
