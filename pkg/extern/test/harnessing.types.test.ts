@@ -17,6 +17,7 @@ import {
   type BoxedLambda,
   type TaggedLambda,
 } from "./fixtures/extension.ts";
+import type { Equals } from "@ghostry/harness";
 
 /**
  * These assertions are enforced by `tsc --noEmit` (the package's `check`
@@ -30,11 +31,6 @@ import {
  * identity, and would pass a looser check while quietly accepting identities no
  * configured extension ever claimed.
  */
-type Equals<$X, $Y> =
-  (<$P>() => $P extends $X ? 1 : 2) extends <$P>() => $P extends $Y ? 1 : 2
-    ? true
-    : false;
-
 const assertType = <_$T extends true>(): void => {};
 
 describe("the lambda `integration()` infers", () => {

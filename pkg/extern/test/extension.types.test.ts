@@ -23,21 +23,14 @@ import {
   type Tagged,
   type TaggedLambda,
 } from "./fixtures/extension.ts";
+import type { Equals } from "@ghostry/harness";
 
 /**
  * These assertions are enforced by `tsc --noEmit` (the package's `check`
  * script, which `test` runs first), not by the runtime bodies below — a failing
  * one is a compile error, and the `it(...)` wrappers exist only to keep the
  * file legible alongside the rest of the suite.
- *
- * `Equals` is the invariant comparison, not `extends` in both directions: the
- * latter reports `any` as equal to everything, which is exactly the failure
- * mode these assertions need to catch.
  */
-type Equals<$X, $Y> =
-  (<$P>() => $P extends $X ? 1 : 2) extends <$P>() => $P extends $Y ? 1 : 2
-    ? true
-    : false;
 
 /**
  * A call rather than a `type _ = Expect<…>` alias: an unused type alias trips

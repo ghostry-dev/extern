@@ -65,6 +65,6 @@
   "devDependencies": {
     "@ghostry/extern": "workspace:*",
     "@ghostry/fabricator": "^0.0.15",
-    "@ghostry/harness": "^0.0.7"
+    "@ghostry/harness": "^0.0.8"
   }
 }

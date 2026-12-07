@@ -21,7 +21,7 @@
       "name": "@ghostry/extern",
       "version": "0.0.17",
       "devDependencies": {
-        "@ghostry/harness": "^0.0.7",
+        "@ghostry/harness": "^0.0.8",
       },
     },
     "pkg/extern-extension-fabricator-v0": {
@@ -30,7 +30,7 @@
       "devDependencies": {
         "@ghostry/extern": "workspace:*",
         "@ghostry/fabricator": "^0.0.15",
-        "@ghostry/harness": "^0.0.7",
+        "@ghostry/harness": "^0.0.8",
       },
       "peerDependencies": {
         "@ghostry/extern": ">=0.0.17 <0.1.0",
@@ -90,7 +90,7 @@
 
     "@ghostry/fabricator": ["@ghostry/fabricator@0.0.15", "", {}, "sha512-vm/0yG1SrE+/8qOQqQ+eZAesneaKIlEeR4Sgou3GuhS6oTu6MDVZ7a8WTKBLXEt0vge0pKPlPDJgidKW4bCvyA=="],
 
-    "@ghostry/harness": ["@ghostry/harness@0.0.7", "", {}, "sha512-QGyYK1XFEE5vQ3Jsn9DIpkEYx3KpDOAgGMeSA/WX6UX5XCdukdUThPmxeHDKgT1u795tJqmYlh/mJUWcQTVTvQ=="],
+    "@ghostry/harness": ["@ghostry/harness@0.0.8", "", {}, "sha512-5xrnN2waDLBmcVtUI1haXzf2D1A0R/mlz1T4vwU6qJeqedCFvsySj2gkQKzBizwDhhWXBRdksRNVyI3aQGaF1Q=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.1.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1", "@emnapi/runtime": "^1.7.1" } }, "sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg=="],
 

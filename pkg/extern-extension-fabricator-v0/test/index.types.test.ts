@@ -3,17 +3,13 @@ import { initialize as initializeFabricator } from "@ghostry/fabricator";
 import { describe, expect, it } from "./index.ts";
 import * as S from "sury";
 import { fabricatorExtension } from "../src/index.ts";
+import type { Equals } from "@ghostry/harness";
 
 /**
  * Enforced by `tsc --noEmit` (this package's `check` script, which `test` runs
  * first), not by the runtime bodies — a failing assertion is a compile error,
  * and the `it(...)` wrappers only keep this file legible beside the rest.
  */
-type Equals<$X, $Y> =
-  (<$P>() => $P extends $X ? 1 : 2) extends <$P>() => $P extends $Y ? 1 : 2
-    ? true
-    : false;
-
 const assertType = <_$T extends true>(): void => {};
 
 const fabricator = initializeFabricator({ salt: "types-suite" });
