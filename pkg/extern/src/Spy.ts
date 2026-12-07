@@ -323,16 +323,14 @@ export namespace IdentityMap {
     readonly forEach: (fn: (spies: $V) => void) => void;
   }
 
-  namespace Interface {
-    export const build = <$K, $V>(m: Map<$K, $V>): Interface<$K, $V> => ({
-      get: (...args) => m.get(...args),
-      set: (...args) => m.set(...args),
-      forEach: (...args) => m.forEach(...args),
-    });
-  }
+  const buildInterface = <$K, $V>(m: Map<$K, $V>): Interface<$K, $V> => ({
+    get: (...args) => m.get(...args),
+    set: (...args) => m.set(...args),
+    forEach: (...args) => m.forEach(...args),
+  });
 
   export const build = (): IdentityMap => ({
-    ...Interface.build(new Map()),
-    effects: Interface.build(new Map()),
+    ...buildInterface(new Map()),
+    effects: buildInterface(new Map()),
   });
 }
