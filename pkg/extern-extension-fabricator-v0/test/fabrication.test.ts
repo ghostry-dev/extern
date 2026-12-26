@@ -53,6 +53,17 @@ describe("implicit fabrication", () => {
     });
   });
 
+  it("does not happen in a strict testing block, where `produce()` is needed", () => {
+    expect(() => extern.strict.testing(() => block(extern))).toThrowError(
+      ExternError.NotMockedError,
+    );
+
+    extern.strict.testing((mock) => {
+      mock(schema).produce();
+      expect(block(extern)).toMatchObject({ id: expect.any(Number) });
+    });
+  });
+
   it("is overridden outright by an explicit `with()`", async () => {
     const substitute: User = { id: 1, name: "explicit" };
 

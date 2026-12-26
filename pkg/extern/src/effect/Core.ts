@@ -1,4 +1,5 @@
 import type { Config } from "../Config.ts";
+import { notMocked } from "../Strict.ts";
 import { type Params, type Promisable } from "../Types.ts";
 
 export const will = <$Out extends Promisable<void>, $In>(
@@ -17,11 +18,17 @@ export const will = <$Out extends Promisable<void>, $In>(
    * If the source code block does not name this, then don't make it available
    * to spy on in tests.
    */
-  if (typeof params.named !== "string") return Promise.resolve() as $Out;
+  const spy =
+    typeof params.named === "string"
+      ? context.spies.effects.get(params.named)
+      : undefined;
 
-  const spy = context.spies.effects.get(params.named);
+  if (!spy) {
+    if (context.violations)
+      throw notMocked(context, will, "effect", params.named);
 
-  if (!spy) return Promise.resolve() as $Out;
+    return Promise.resolve() as $Out;
+  }
 
   spy.executions.push({ ...params, mode: "effect" });
 

@@ -1,9 +1,16 @@
 import type { Produce } from "./Extension.ts";
 import type { IdentityMap } from "./Spy.ts";
+import type { Violations } from "./Strict.ts";
 import type { AnyIdentity } from "./Types.ts";
 
 export interface Context {
   readonly spies: IdentityMap;
+
+  /**
+   * Present only when the testing block is strict, and what makes it so: every
+   * block without a mock then throws and is recorded here.
+   */
+  readonly violations?: Violations;
 
   /**
    * Routes to whichever configured extension claims a given identity — set

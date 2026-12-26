@@ -1,8 +1,8 @@
 import type { Config } from "../Config.ts";
-import { ExternError } from "../Error.ts";
 import { approximately } from "../Mocking.ts";
 import { produce, shouldProduce } from "../Production.ts";
 import type { Execution } from "../Spy.ts";
+import { notMocked } from "../Strict.ts";
 import { type AnyIdentity, type Params } from "../Types.ts";
 
 export const will = <$Out, $In>(
@@ -25,12 +25,15 @@ export const will = <$Out, $In>(
      * No stack captured and no scope opened here — both already sit on
      * `context` (set up once per testing block in `testing/index.ts`), so this
      * costs one `Map` lookup beyond the mocked path.
+     *
+     * A strict block never produces implicitly: a produced value would hide
+     * that the block has no mock.
      */
-    if (shouldProduce(config, identity)) {
+    if (context.violations === undefined && shouldProduce(config, identity)) {
       return produce(context, identity, params.named) as $Out;
     }
 
-    throw new ExternError.NotMockedError();
+    throw notMocked(context, will, "typed", params.named);
   }
 
   const record = (outcome: Execution.Outcome): void => {

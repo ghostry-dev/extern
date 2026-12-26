@@ -12,6 +12,7 @@
 
 import type { Spy } from "./Spy.ts";
 import type { StandardSchemaV1 } from "./StandardSchema.ts";
+import type { Mode } from "./Types.ts";
 
 /**
  * Base error class from which more specific errors inherit.
@@ -156,16 +157,90 @@ export namespace ExternError {
   }
 
   /**
-   * The error thrown during an `extern.testing` block when an extern block has
-   * not been mocked.
+   * The error thrown during a testing block when an extern block has not been
+   * mocked. `extern.testing` throws it for value blocks, and
+   * `extern.strict.testing` for effect blocks too.
    */
   export class NotMockedError extends ExternError {
-    constructor() {
+    constructor(
+      /**
+       * The mode of the block.
+       */
+      public readonly mode: Mode,
+
+      /**
+       * The name of the block, when it has one.
+       */
+      public readonly named: string | undefined,
+    ) {
       super();
       this.name = "@ghostry/extern:NotMockedError";
       this.message =
-        "A code path using `extern` was not mocked. During an `extern.testing` "
-        + "block, all tested code paths using `extern` must be mocked.";
+        mode === "effect"
+          ? named === undefined
+            ? "An unnamed effect block ran in a strict testing block, which "
+              + "requires a mock for every block. Only a named effect can have "
+              + "one, so name it with `extern.effect.named(name)`."
+            : `An effect block named ${JSON.stringify(named)} was not mocked. `
+              + "A strict testing block requires a mock for every block: use "
+              + `\`mock.effect.named(${JSON.stringify(named)})\`, with `
+              + "`observe()` or `passthrough()`."
+          : `A ${mode} block`
+            + (named === undefined ? "" : ` named ${JSON.stringify(named)}`)
+            + " was not mocked. A testing block requires a mock for every "
+            + "value block that runs in it: use `mock(identity)`.";
+    }
+  }
+
+  /**
+   * One place an unmocked block ran during a strict testing block.
+   */
+  export interface UnmockedBlock {
+    /**
+     * What the block threw, the first time it ran here.
+     */
+    readonly error: NotMockedError;
+
+    /**
+     * The stack the block ran from.
+     */
+    readonly stack: string;
+
+    /**
+     * How many times it ran from here.
+     */
+    readonly count: number;
+  }
+
+  /**
+   * The error thrown at the end of an `extern.strict.testing` block if any
+   * extern block without a mock ran during it, even if the code under test
+   * caught the {@link NotMockedError}.
+   *
+   * When the testing block itself failed, its own error propagates and this is
+   * logged instead.
+   */
+  export class UnmockedBlocksError extends ExternError {
+    constructor(
+      /**
+       * Each place an unmocked block ran, in the order first reached.
+       */
+      public readonly blocks: ReadonlyArray<UnmockedBlock>,
+    ) {
+      super();
+      this.name = "@ghostry/extern:UnmockedBlocksError";
+
+      const details = blocks
+        .map(
+          ({ error, stack, count }, i) =>
+            `${i + 1}${count === 1 ? "" : ` (ran ${count} times)`}: `
+            + `${error.message}\n${stack}`,
+        )
+        .join("\n\n");
+
+      this.message =
+        `The strict testing block ran unmocked blocks from ${blocks.length} `
+        + `place(s):\n\n${details}`;
     }
   }
 

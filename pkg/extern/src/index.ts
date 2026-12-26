@@ -2,7 +2,7 @@ import { fromConfiguration, type Configuration } from "./Config.ts";
 import { effect, type Effect } from "./effect/index.ts";
 import type { Extension, LambdaOf, TypeLambda } from "./Extension.ts";
 import { T } from "./T.ts";
-import { testing, type Testing } from "./testing/index.ts";
+import { testing, type Strict, type Testing } from "./testing/index.ts";
 import { typed, type Typed } from "./typed/index.ts";
 import { validated, type Validated } from "./validated/index.ts";
 
@@ -28,6 +28,8 @@ export type { AnyIdentity, Identity, Options } from "./Types.ts";
 export type { Execution, Spy } from "./Spy.ts";
 
 export type { Mocker } from "./Mocking.ts";
+
+export type { Strict } from "./testing/index.ts";
 
 export { T } from "./T.ts";
 
@@ -65,6 +67,11 @@ export interface Initialized<$Lambda extends TypeLambda = never> {
   readonly testing: Testing<$Lambda>;
 
   /**
+   * Testing blocks in which every extern block needs a mock, effects included.
+   */
+  readonly strict: Strict<$Lambda>;
+
+  /**
    * Build a type-only stand-in for a real schema, usable as the identity passed
    * to `typed.by()` (and `mock()` inside a testing block).
    */
@@ -93,7 +100,8 @@ export const initialize = <
     validated: validated($config),
     typed: typed($config),
     effect: effect($config),
-    testing: testing($config),
+    testing: testing($config, { strict: false }),
+    strict: { testing: testing($config, { strict: true }) },
     T,
     /**
      * Cast, for the same reason `Mocking.ts`'s own cast exists: the parts are

@@ -3,7 +3,13 @@ import {
   type Framework,
 } from "@ghostry/harness";
 import { describe, expect, it } from "./index.ts";
-import { initialize, T, type Initialized, ExternError } from "../src/index.ts";
+import {
+  initialize,
+  T,
+  type Initialized,
+  type Strict,
+  ExternError,
+} from "../src/index.ts";
 import { integration, type ExternTestContext } from "../src/harnessing.ts";
 
 /**
@@ -36,7 +42,7 @@ const real = (extern: Initialized): { readonly id: number } =>
  */
 type Registered = { readonly name: string; readonly fn: () => unknown };
 
-const wire = (extern: Initialized) => {
+const wire = (extern: Initialized | Strict) => {
   const registered: Array<Registered> = [];
   const suiteHooks: Array<() => unknown> = [];
 
@@ -160,6 +166,40 @@ describe("a framed test body", () => {
     expect(() => runTest("unmocked", () => block(extern))).toThrow(
       ExternError.NotMockedError,
     );
+  });
+});
+
+describe("an integration built from `extern.strict`", () => {
+  it("makes every test body a strict testing block", () => {
+    const extern = initialize({ scope: "async" });
+    const { runTest } = wire(extern.strict);
+
+    const track = () => extern.effect.named("track").will(() => {});
+
+    expect(() => runTest("unmocked", () => track())).toThrow(
+      ExternError.NotMockedError,
+    );
+
+    runTest("mocked", ({ extern: { mock } }) => {
+      mock.effect.named("track").observe();
+      track();
+    });
+  });
+});
+
+it("lets one test open a strict block of its own", () => {
+  const extern = initialize({ scope: "async" });
+  const { runTest } = wire(extern);
+
+  runTest("nested", ({ extern: { mock } }) => {
+    mock(Id).with({ id: 1 });
+
+    extern.strict.testing((mock) => {
+      mock(Id).with({ id: 2 });
+      expect(block(extern)).toEqual({ id: 2 });
+    });
+
+    expect(block(extern)).toEqual({ id: 1 });
   });
 });
 

@@ -4,6 +4,7 @@ import { approximately } from "../Mocking.ts";
 import { produce } from "../Production.ts";
 import type { Execution } from "../Spy.ts";
 import type { StandardSchemaV1 } from "../StandardSchema.ts";
+import { notMocked } from "../Strict.ts";
 import type { Params } from "../Types.ts";
 
 export const will = async <$Out, $In>(
@@ -33,7 +34,7 @@ export const will = async <$Out, $In>(
    * signature to accept. A `produce()` mock is still reachable through a plain
    * JavaScript caller, so the strategy is still dispatched below.
    */
-  if (!spy) throw new ExternError.NotMockedError();
+  if (!spy) throw notMocked(context, will, "validated", params.named);
 
   const record = (outcome: Execution.Outcome): void => {
     spy.executions.push({ ...params, mode: "validated", outcome });

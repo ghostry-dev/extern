@@ -1,6 +1,7 @@
 import { ExternError } from "../Error.ts";
 import type { TypeLambda } from "../Extension.ts";
 import type { Initialized } from "../index.ts";
+import type { Strict } from "../testing/index.ts";
 import { augmentFunction } from "../Util.ts";
 import type {
   Established,
@@ -43,6 +44,9 @@ const unavailable = <$Lambda extends TypeLambda>(): Mocking<$Lambda> =>
  * Takes an instance rather than minting one: `initialize` is async and its
  * configuration — the scope carrier, the extensions — is the caller's.
  *
+ * Passing `extern.strict` instead of the instance makes every one of those
+ * blocks strict.
+ *
  * **Tests are framed; suite hooks are not.** A `beforeAll` runs outside any
  * block, so an extern block reached from one runs its original function,
  * exactly as it would with no integration installed. Framing it would instead
@@ -66,7 +70,7 @@ const unavailable = <$Lambda extends TypeLambda>(): Mocking<$Lambda> =>
  * the default is what makes the failure mode safe if it ever did.
  */
 export function integration<$Lambda extends TypeLambda = never>(
-  instance: Initialized<$Lambda>,
+  instance: Initialized<$Lambda> | Strict<$Lambda>,
 ): Integration<ExternTestContext<$Lambda>, Established<$Lambda>> {
   return {
     name: "@ghostry/extern",

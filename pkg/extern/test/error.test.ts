@@ -22,7 +22,8 @@ const errors: ReadonlyArray<readonly [string, ExternError]> = [
     new ExternError.InvalidConfigError("scope", "asnyc", ["async", "sync"]),
   ],
   ["DuplicateMockError", new ExternError.DuplicateMockError()],
-  ["NotMockedError", new ExternError.NotMockedError()],
+  ["NotMockedError", new ExternError.NotMockedError("typed", undefined)],
+  ["UnmockedBlocksError", new ExternError.UnmockedBlocksError([])],
   ["MockingUnavailableError", new ExternError.MockingUnavailableError()],
   ["ExtensionUnavailableError", new ExternError.ExtensionUnavailableError()],
   [
@@ -94,6 +95,32 @@ test.each(shown)(
     expect(error.message).toContain(
       `initialize() does not accept ${text} for "scope".`,
     );
+  },
+);
+
+const unmocked: ReadonlyArray<readonly [ExternError.NotMockedError, string]> = [
+  [
+    new ExternError.NotMockedError("typed", undefined),
+    "A typed block was not mocked.",
+  ],
+  [
+    new ExternError.NotMockedError("validated", "today"),
+    'A validated block named "today" was not mocked.',
+  ],
+  [
+    new ExternError.NotMockedError("effect", "track"),
+    '`mock.effect.named("track")`',
+  ],
+  [
+    new ExternError.NotMockedError("effect", undefined),
+    "`extern.effect.named(name)`",
+  ],
+];
+
+test.each(unmocked)(
+  "NotMockedError says which block it was: %p",
+  ({ row: [error, text] }) => {
+    expect(error.message).toContain(text);
   },
 );
 

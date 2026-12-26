@@ -70,6 +70,25 @@ describe("the lambda `integration()` infers", () => {
     expect(wired.name).toBe("@ghostry/extern");
   });
 
+  it("is the same from `extern.strict`", () => {
+    const extern = initialize({
+      extensions: [boxedExtension(), taggedExtension()],
+    });
+
+    const wired = integration(extern.strict);
+
+    type Lambda = BoxedLambda | TaggedLambda;
+
+    assertType<
+      Equals<
+        typeof wired,
+        Integration<ExternTestContext<Lambda>, Established<Lambda>>
+      >
+    >();
+
+    expect(wired.name).toBe("@ghostry/extern");
+  });
+
   it("stays at `never` for an instance with no extensions", async () => {
     const wired = integration(initialize());
 
