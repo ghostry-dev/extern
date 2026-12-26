@@ -1,6 +1,6 @@
 {
   "name": "@ghostry/extern",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "license": "MIT",
   "description": "Mock calls to external systems without changing a signature.",
   "keywords": [

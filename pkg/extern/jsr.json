@@ -1,6 +1,6 @@
 {
   "name": "@ghostry/extern",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "exports": { ".": "./src/index.ts", "./harnessing": "./src/harnessing.ts" },
   "publish": { "include": ["src", "README.md", "LICENSE", "jsr.json"] },
   "imports": { "#scope": "./src/Scope/Async.ts" }

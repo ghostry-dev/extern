@@ -19,7 +19,7 @@
     },
     "pkg/extern": {
       "name": "@ghostry/extern",
-      "version": "0.0.17",
+      "version": "0.0.18",
       "devDependencies": {
         "@ghostry/harness": "^0.0.8",
       },
